@@ -1257,6 +1257,13 @@ lib.mkMerge [
           (( $+functions[_zsh_autosuggest_start] )) && _zsh_autosuggest_start
         fi
       '')
+      (lib.mkOrder 1500 ''
+        # macOS reads /etc/zshrc after ~/.zshenv. /etc/zshrc sources
+        # nix-daemon.sh, which puts ~/.nix-profile/bin before the mbx shim
+        # again, so `cargo` skips mbx. Put the shim first again at the end of
+        # .zshrc. Agent shells copy this PATH from an interactive shell.
+        path=("${mbxShimDir}" $path)
+      '')
     ];
   };
 
