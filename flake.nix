@@ -30,6 +30,12 @@
       url = "github:haruki7049/deno-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # nixpkgs' rustc lags behind upstream stable; rust-overlay exposes every
+    # official release as `pkgs.rust-bin.stable.<version>`.
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -45,7 +51,7 @@
     };
 };
 
-  outputs = { nixpkgs, nixpkgs-clickhouse, home-manager, nix-darwin, determinate, xremap, plasma-manager, claude-code-overlay, codex-cli-nix, deno-overlay, explainer, oh-my-pi, ... }:
+  outputs = { nixpkgs, nixpkgs-clickhouse, home-manager, nix-darwin, determinate, xremap, plasma-manager, claude-code-overlay, codex-cli-nix, deno-overlay, rust-overlay, explainer, oh-my-pi, ... }:
     let
       # nixpkgs' deno lags behind upstream; deno-overlay exposes every release
       # so we can track latest. We auto-select the newest version available in
@@ -69,6 +75,7 @@
         overlays =
           [
             claude-code-overlay.overlays.default
+            rust-overlay.overlays.default
             (import ./overlays/clawpatrol.nix)
             (import ./overlays/clickhouse.nix { inherit nixpkgs-clickhouse; })
             (import ./overlays/herdr.nix)

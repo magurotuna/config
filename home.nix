@@ -754,10 +754,13 @@ lib.mkMerge [
     nodejs
     pnpm
     zig
-    rustc
-    cargo
-    clippy
-    rustfmt
+    # The Rust toolchain comes from rust-overlay, not nixpkgs, so that it can
+    # use a release that nixpkgs does not have yet. Do not override pkgs.rustc
+    # or rustPlatform: packages such as tree-sitter-cli then lose the binary
+    # cache and build locally. rust-analyzer stays on the nixpkgs package below.
+    (rust-bin.stable."1.100.1".minimal.override {
+      extensions = [ "clippy" "rustfmt" "rust-src" ];
+    })
     cargo-edit
     cargo-expand
     bun
