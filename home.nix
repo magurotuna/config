@@ -28,10 +28,6 @@ let
     if pkgs.stdenv.hostPlatform.isDarwin
     then "Library/Application Support/mbx"
     else ".local/share/mbx";
-  mbxConfigRelativePath =
-    if pkgs.stdenv.hostPlatform.isDarwin
-    then "Library/Application Support/mbx/config.toml"
-    else ".config/mbx/config.toml";
   rustAnalyzerConfigRelativePath =
     if pkgs.stdenv.hostPlatform.isDarwin
     then "Library/Application Support/rust-analyzer/rust-analyzer.toml"
@@ -50,7 +46,7 @@ let
   };
   rustyV8ArchiveCacheName =
     builtins.replaceStrings [ ":" "/" "." "-" ] [ "_" "_" "_" "_" ] rustyV8ArchiveUrl;
-  # This is the stable launcher installed by mbx 1.1.0. The target file pins
+  # This is the stable launcher installed by mbx 1.32.0. The target file pins
   # the current Home Manager generation, and PATH fallback keeps rollbacks and
   # upgrades usable if that store path disappears.
   mbxCargoShim = ''
@@ -65,7 +61,8 @@ let
       exit 127
     fi
     MBX_CARGO_SHIM_MODE=1
-    export MBX_CARGO_SHIM_MODE
+    MBX_CARGO_SHIM_PATH="$shim_dir/cargo"
+    export MBX_CARGO_SHIM_MODE MBX_CARGO_SHIM_PATH
     exec "$mbx_executable" "$@"
   '';
   # Set HERDR_AGENT explicitly so herdr recognizes Codex, including package
@@ -332,9 +329,13 @@ lib.mkMerge [
   # next switch then refuses to clobber it.
   home.file.".omp/agent/extensions/herdr-omp-agent-state.ts".source = herdrOmpExtension;
 
-  # mbx uses XDG paths on Linux and Library/Application Support on macOS, so
-  # home.file owns the platform-specific destination instead of xdg.configFile.
-  home.file."${mbxConfigRelativePath}".source = ./mbx/config.toml;
+  # mbx 1.32.0 reads $XDG_CONFIG_HOME/mbx/config.toml when that variable is
+  # set. On macOS, it reads the Library path when the variable is not set. zsh
+  # sets XDG_CONFIG_HOME, but programs that launchd starts do not have it, so
+  # macOS needs both files.
+  xdg.configFile."mbx/config.toml".source = ./mbx/config.toml;
+  home.file."Library/Application Support/mbx/config.toml" =
+    lib.mkIf pkgs.stdenv.hostPlatform.isDarwin { source = ./mbx/config.toml; };
   home.file."${mbxDataRelativeDir}/bin/cargo" = {
     text = mbxCargoShim;
     executable = true;
@@ -351,6 +352,8 @@ lib.mkMerge [
       "check",
       "--workspace",
       "--all-targets",
+      "--target-dir",
+      "target/rust-analyzer",
       "--message-format=json",
     ]
   '';

@@ -49,10 +49,15 @@ so new Celld worktrees read one Nix store object instead of downloading it.
 Run `mbx doctor` after a Home Manager switch. Run `mbx gc --dry-run` to preview
 collection, and set `MBX_DISABLE=1` for one Cargo command that must bypass mbx.
 
-mbx does not replace an existing real `target` directory in a non-interactive
-command. It also does not relocate an explicit `CARGO_TARGET_DIR`. Convert an
-existing target only after checking that deleting its outputs is acceptable.
-An explicit target path can use mbx normally after that path is an mbx-owned
-symlink.
+On macOS, Home Manager installs the same config at
+`~/Library/Application Support/mbx/config.toml` and at
+`~/.config/mbx/config.toml`. mbx 1.32.0 reads the second file when
+`XDG_CONFIG_HOME` is set, which is true in zsh, and the first file otherwise.
+
+Since mbx 1.18.0, the first build moves an existing real `target` directory
+under the managed root and keeps its files. Collection can delete a managed
+target later, so do not keep reports or other files under `target`. mbx does
+not relocate an explicit `CARGO_TARGET_DIR`. An explicit target path can use
+mbx normally after that path is an mbx-owned symlink.
 
 The latest documentation is at <https://mr-boxington.jdx.dev/>.
