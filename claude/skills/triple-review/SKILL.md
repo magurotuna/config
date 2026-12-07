@@ -125,9 +125,11 @@ you post anything to a PR, show the text and wait for confirmation.
 
 Offer a re-review instead of starting it, because it is expensive.
 
-- At each review, record the reviewed state: the SHA from `git stash create`,
-  or `HEAD` if the tree is clean. A re-review covers only the changes after
-  that state, or the whole range without a record.
+- At each review, record the reviewed state as a tree SHA that includes
+  untracked files: with `GIT_INDEX_FILE` set to a temporary path, run
+  `git read-tree HEAD`, `git add -A`, and `git write-tree`. For a fetched PR,
+  use its head SHA. A re-review covers `git diff <old> <new>`, or the whole
+  range without a record.
 - After each triage, update a rejected list next to the triage file, and
   give its path. Each entry has the location, a one-line reason, and the code
   that the reason depends on. It holds what you rejected and what the user
