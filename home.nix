@@ -440,7 +440,6 @@ lib.mkMerge [
         };
         alwaysThinkingEnabled = true;
         includeCoAuthoredBy = false;
-        advisorModel = "fable";
         remoteControlAtStartup = true;
         plansDirectory = "./plans";
         outputStyle = "i-have-adhd";
