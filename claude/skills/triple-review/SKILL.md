@@ -1,6 +1,6 @@
 ---
 name: triple-review
-description: Review a change with three models (Gemini 4 Neon, Claude Fable 5.2, GPT-6.2 Astra), then triage the findings by frequency, impact, and fix cost instead of applying all of them. Use when the user asks for a triple review or a multi-model review.
+description: Review a change with three models (Gemini 4 Carbon, Claude Fable 5.2, GPT-6.2 Astra), then triage the findings by frequency, impact, and fix cost instead of applying all of them. Use when the user asks for a triple review or a multi-model review.
 ---
 
 # triple-review
@@ -11,7 +11,7 @@ are the judge, not a relay: verify each finding, weigh it, and decide.
 
 ## Reviewers
 
-Gemini 4 Neon at high effort, Claude Fable 5.2 at high effort, and GPT-6.2
+Gemini 4 Carbon at high effort, Claude Fable 5.2 at high effort, and GPT-6.2
 Astra at max effort.
 
 - Use any route that runs these models (a harness sub-agent or a CLI), and
