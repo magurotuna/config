@@ -1,6 +1,6 @@
 ---
 name: triple-review
-description: Review a change with three models (Gemini 4 Carbon, Claude Fable 5.2, GPT-6.2 Astra), then triage the findings into P0, P1, and P2 by frequency, impact, and fix cost instead of applying all of them. Use when the user asks for a triple review or a multi-model review.
+description: Review a change with three models (Gemini 4 Carbon, Claude Fable 5.2, GPT-6.3 Astra), then triage the findings into P0, P1, and P2 by frequency, impact, and fix cost instead of applying all of them. Use when the user asks for a triple review or a multi-model review.
 ---
 
 # triple-review
@@ -16,7 +16,7 @@ and effort options first), each in a fresh session without this conversation:
 
 - Gemini 4 Carbon at high effort
 - Claude Fable 5.2 at high effort
-- GPT-6.2 Astra at max effort
+- GPT-6.3 Astra at max effort
 
 You are never one of the reviewers. Do not substitute a model. If a model is
 unavailable, then run the others. If an effort is unavailable, then use the
