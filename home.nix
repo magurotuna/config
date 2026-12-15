@@ -479,6 +479,51 @@ lib.mkMerge [
       fi
     ''
   );
+
+  # ──────────────────────────────────────────────────────────────
+  # Pi Coding Agent
+  # ──────────────────────────────────────────────────────────────
+  # Pi rewrites settings.json at runtime (`/settings`, package installs,
+  # lastChangelogVersion), so it cannot be a read-only store symlink. On every
+  # switch, the keys below are deep-merged over the existing file and win;
+  # every other key (packages, auth state, changelog marker) keeps its runtime
+  # value. A key that you delete here stays in the file until you remove it by
+  # hand. cacheWarming keeps provider prompt caches warm during idle time, and
+  # the notices expose cache misses and compaction costs.
+  home.activation.piSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    let
+      managed = pkgs.writeText "pi-settings-managed.json" (builtins.toJSON {
+        "$schema" = "https://pi.dev/schemas/settings.schema.json";
+        quietStartup = true;
+        enableSkillCommands = true;
+        cacheWarming = "idle";
+        notices = {
+          cacheMisses = true;
+          cacheWarming = true;
+          compactionCosts = true;
+        };
+      });
+    in
+    ''
+      dest="${homeDirectory}/.pi/agent/settings.json"
+      run mkdir -p "$(dirname "$dest")"
+      # A leftover store symlink from older generations is replaced by a copy.
+      if [ -L "$dest" ]; then
+        current="$(cat "$dest" 2>/dev/null || echo '{}')"
+        run rm -f "$dest"
+      elif [ -f "$dest" ]; then
+        current="$(cat "$dest")"
+      else
+        current='{}'
+      fi
+      merged="$(printf '%s' "$current" | ${pkgs.jq}/bin/jq --slurpfile m ${managed} '. * $m[0]')"
+      if [ -z "''${DRY_RUN:-}" ]; then
+        printf '%s\n' "$merged" > "$dest.tmp"
+        chmod 600 "$dest.tmp"
+        mv "$dest.tmp" "$dest"
+      fi
+    ''
+  );
   # Sound files for Claude Code hooks (Linux only; macOS uses built-in sounds).
   # mkIf on the whole entry keeps it (and the Linux-only package reference) off
   # darwin entirely, where the hooks fall back to afplay.
@@ -588,6 +633,7 @@ lib.mkMerge [
   home.file.".codex/AGENTS.md".text = agentAlwaysOnText;
   xdg.configFile."opencode/AGENTS.md".text = agentAlwaysOnText;
   home.file.".omp/agent/AGENTS.md".text = agentAlwaysOnText;
+  home.file.".pi/agent/AGENTS.md".text = agentAlwaysOnText;
   # `system` paints no background, so Ghostty's background-opacity shows through.
   xdg.configFile."opencode/tui.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/tui.json";
@@ -805,6 +851,10 @@ lib.mkMerge [
     claude-code
     cursor-cli
     opencode
+    # pi (earendil-works/pi-coding-agent). Package only: config, credentials,
+    # and Pi packages live under ~/.pi (writable, untracked); home.file deploys
+    # AGENTS.md and piSettings maintains settings.json.
+    pi-coding-agent
     # omp (oh-my-pi), from its upstream flake; built from source (no cache).
     # Package only: config, plugins and credentials live under ~/.omp
     # (writable, untracked); home.file deploys only AGENTS.md and the herdr
