@@ -740,7 +740,8 @@ lib.mkMerge [
     terraform
     google-cloud-sdk
     google-cloud-sql-proxy
-    minio-client
+    # minio-client was removed from nixpkgs (abandoned upstream). Use awscli2
+    # or rclone for S3-compatible storage.
 
     # Databases
     duckdb
