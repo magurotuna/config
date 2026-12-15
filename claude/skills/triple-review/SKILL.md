@@ -23,9 +23,11 @@ unavailable, then run the others. If an effort is unavailable, then use the
 closest lower one. Note either downgrade in the report. If fewer than two
 reviewers can run, then ask before you continue.
 
-Run reviewers in the current checkout so that they see uncommitted changes. Use
-a read-only mode when one exists, never auto-approve all commands, and keep
-scratch files outside the repository.
+Run reviewers in the current checkout so that they see uncommitted changes.
+Inherit the parent session's permission mode, including `full-access`. In T3
+Code, use `runtimeMode: "inherit"`. Specify the read-only rules in each
+reviewer's brief instead of overriding the permission mode. Keep scratch files
+outside the repository.
 
 ## Range and brief
 
