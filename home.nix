@@ -1289,7 +1289,7 @@ lib.mkMerge [
       # ─────────────────────────────────────────────────────────────
       # Repository fuzzy finder (ghq + fzf)
       function select_ghq() {
-        local target_dir=$(ghq list -p | fzf --scheme=path --layout=reverse --no-multi --query="$LBUFFER" --prompt="Repo > ")
+        local target_dir=$(fzf --bind 'start:reload:ghq list -p' --scheme=path --layout=reverse --no-multi --query="$LBUFFER" --prompt="Repo > " < /dev/null)
         if [ -n "$target_dir" ]; then
           BUFFER="cd ''${target_dir}"
           zle accept-line
