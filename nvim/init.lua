@@ -175,8 +175,12 @@ else
   vim.keymap.set('n', 'gh', function()
     vim.lsp.buf.hover({ border = 'rounded' })
   end, { desc = 'Hover documentation' })
-  vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, { desc = 'Previous diagnostic' })
-  vim.keymap.set('n', ']d', vim.diagnostic.goto_next, { desc = 'Next diagnostic' })
+  vim.keymap.set('n', '[d', function()
+    vim.diagnostic.jump({ count = -1 })
+  end, { desc = 'Previous diagnostic' })
+  vim.keymap.set('n', ']d', function()
+    vim.diagnostic.jump({ count = 1 })
+  end, { desc = 'Next diagnostic' })
   vim.keymap.set('n', '<leader>e', function()
     vim.diagnostic.open_float({ border = 'rounded' })
   end, { desc = 'Show diagnostics' })
@@ -273,17 +277,19 @@ require('lazy').setup({
       'petertriho/nvim-scrollbar',
       cond = not vim.g.vscode,
       opts = {
-        handle = {
-          color = '#5c6370',
+        scrollbar = {
+          thumb = {
+            highlight = { bg = '#5c6370' },
+          },
         },
         marks = {
-          Cursor = { text = '─', color = '#61afef' },
-          Search = { text = { '▬', '▬' }, color = '#e5c07b' },
-          Error = { text = { '▬', '▬' }, color = '#e06c75' },
-          Warn = { text = { '▬', '▬' }, color = '#e5c07b' },
-          Info = { text = { '▬', '▬' }, color = '#61afef' },
-          Hint = { text = { '▬', '▬' }, color = '#98c379' },
-          Misc = { text = { '▬', '▬' }, color = '#c678dd' },
+          Cursor = { text = { '─' }, highlight = { fg = '#61afef' } },
+          Search = { text = { '▬', '▬' }, highlight = { fg = '#e5c07b' } },
+          Error = { text = { '▬', '▬' }, highlight = { fg = '#e06c75' } },
+          Warn = { text = { '▬', '▬' }, highlight = { fg = '#e5c07b' } },
+          Info = { text = { '▬', '▬' }, highlight = { fg = '#61afef' } },
+          Hint = { text = { '▬', '▬' }, highlight = { fg = '#98c379' } },
+          Misc = { text = { '▬', '▬' }, highlight = { fg = '#c678dd' } },
         },
       },
     },
@@ -455,8 +461,10 @@ require('lazy').setup({
     {
       'saghen/blink.cmp',
       cond = not vim.g.vscode,
+      -- Download the pre-built fuzzy library for the tagged release instead of
+      -- running `cargo build` (the mbx Cargo shim replaces `target` with a
+      -- managed symlink that GC later removes, causing EEXIST on download).
       version = '*',
-      build = 'cargo build --release',
       dependencies = {
         { 'giuxtaposition/blink-cmp-copilot', dependencies = { 'zbirenbaum/copilot.lua' } },
       },
@@ -670,6 +678,7 @@ require('lazy').setup({
   },
   install = { colorscheme = { 'rose-pine' } },
   checker = { enabled = true },
+  rocks = { enabled = false },
   -- Network resilience: cap parallel git jobs so a transient blip can't
   -- time out a whole batch, and fail fast (30s) instead of hanging ~75-120s
   -- on a black-holed connection so the failed plugin can just be retried.
