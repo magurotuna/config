@@ -154,6 +154,7 @@ let
     "i-have-adhd"
     "publish-research-artifact"
     "triple-review"
+    "bench"
   ];
 
   # Pinned upstream via the `explainer` flake input; bump with
