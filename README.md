@@ -24,11 +24,12 @@ Nix flake-based dotfiles and system configuration managed with
 
 ## Machines
 
-| Name               | System         | Description                |
-| ------------------ | -------------- | -------------------------- |
-| `yusuke@wsl`       | x86_64-linux   | WSL2 on Windows            |
-| `yusuke@nixos-mini`| x86_64-linux   | NixOS with GNOME (desktop) |
-| `yusuke@macbook`   | aarch64-darwin | Apple Silicon Mac          |
+| Name               | System         | Description                     |
+| ------------------ | -------------- | ------------------------------- |
+| `yusuke@wsl`       | x86_64-linux   | WSL2 on Windows                 |
+| `yt@beast`         | x86_64-linux   | Headless Fedora Server desktop  |
+| `yusuke@nixos-mini`| x86_64-linux   | NixOS with GNOME (desktop)      |
+| `yusuke@macbook`   | aarch64-darwin | Apple Silicon Mac               |
 
 ## Prerequisites
 

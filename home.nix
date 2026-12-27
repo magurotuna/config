@@ -1,4 +1,4 @@
-{ config, pkgs, lib, username, homeDirectory, codexPkg, ompPkg, explainerSrc, ... }:
+{ config, pkgs, lib, username, homeDirectory, codexPkg, ompPkg, explainerSrc, enableGui ? true, ... }:
 
 let
   tree-sitter-cli = pkgs.rustPlatform.buildRustPackage rec {
@@ -369,12 +369,14 @@ lib.mkMerge [
   # Zed re-saves settings.json itself from the UI, so it needs a writable file,
   # not an xdg.configFile store symlink. Re-seeded on every switch — UI-side
   # changes are lost unless brought back into ./zed/.
-  home.activation.seedZedConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    dest="${homeDirectory}/.config/zed"
-    mkdir -p "$dest"
-    install -m600 ${./zed/settings.json} "$dest/settings.json"
-    install -m644 ${./zed/keymap.json} "$dest/keymap.json"
-  '';
+  home.activation.seedZedConfig = lib.mkIf enableGui (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      dest="${homeDirectory}/.config/zed"
+      mkdir -p "$dest"
+      install -m600 ${./zed/settings.json} "$dest/settings.json"
+      install -m644 ${./zed/keymap.json} "$dest/keymap.json"
+    ''
+  );
 
   # NOTE: the ctrl+. "toggle Ghostty" hotkey is defined in ./karabiner/karabiner.json
   # (a shell_command manipulator calling toggle-app), NOT here. skhd used to
@@ -525,13 +527,13 @@ lib.mkMerge [
       fi
     ''
   );
-  # Sound files for Claude Code hooks (Linux only; macOS uses built-in sounds).
+  # Sound files for Claude Code hooks (desktop Linux only; macOS uses built-in sounds).
   # mkIf on the whole entry keeps it (and the Linux-only package reference) off
-  # darwin entirely, where the hooks fall back to afplay.
-  home.file.".local/share/sounds/claude-done.oga" = lib.mkIf pkgs.stdenv.isLinux {
+  # darwin and headless Linux hosts.
+  home.file.".local/share/sounds/claude-done.oga" = lib.mkIf (pkgs.stdenv.isLinux && enableGui) {
     source = "${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/service-login.oga";
   };
-  home.file.".local/share/sounds/claude-notification.oga" = lib.mkIf pkgs.stdenv.isLinux {
+  home.file.".local/share/sounds/claude-notification.oga" = lib.mkIf (pkgs.stdenv.isLinux && enableGui) {
     source = "${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/complete.oga";
   };
 
@@ -915,7 +917,7 @@ lib.mkMerge [
     tree-sitter-cli  # custom build (0.26.x for nvim-treesitter); see let-binding above
 
     gcc  # on macOS the native clang from stdenv is used instead
-
+  ] ++ lib.optionals (pkgs.stdenv.isLinux && enableGui) [
     # Clipboard (X11 / Wayland)
     xsel
     wl-clipboard
@@ -1363,6 +1365,11 @@ lib.mkMerge [
         ServerAliveCountMax = 40;
         TCPKeepAlive = false;
       };
+      "beast" = {
+        ServerAliveInterval = 15;
+        ServerAliveCountMax = 40;
+        TCPKeepAlive = false;
+      };
     };
   };
 
@@ -1437,7 +1444,7 @@ lib.mkMerge [
   # Ghostty
   # ──────────────────────────────────────────────────────────────
   programs.ghostty = {
-    enable = true;
+    enable = enableGui;
     # ghostty-bin is upstream's signed macOS build (nixpkgs can't build it from
     # source on darwin).
     package = if pkgs.stdenv.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;

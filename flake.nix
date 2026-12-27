@@ -106,8 +106,26 @@
             codexPkg = codex-cli-nix.packages.x86_64-linux.default;
             ompPkg = oh-my-pi.packages.x86_64-linux.omp;
             explainerSrc = explainer;
+            enableGui = true;
           };
           modules = [ ./home.nix ];
+        };
+
+        # Headless Fedora Server desktop (benchmark, dev, and agent offload host).
+        "yt@beast" = home-manager.lib.homeManagerConfiguration {
+          pkgs = mkPkgs "x86_64-linux";
+          extraSpecialArgs = {
+            username = "yt";
+            homeDirectory = "/home/yt";
+            codexPkg = codex-cli-nix.packages.x86_64-linux.default;
+            ompPkg = oh-my-pi.packages.x86_64-linux.omp;
+            explainerSrc = explainer;
+            enableGui = false;
+          };
+          modules = [
+            ./home.nix
+            { targets.genericLinux.enable = true; }
+          ];
         };
 
         "yusuke@nixos-mini" = home-manager.lib.homeManagerConfiguration {
@@ -118,6 +136,7 @@
             codexPkg = codex-cli-nix.packages.x86_64-linux.default;
             ompPkg = oh-my-pi.packages.x86_64-linux.omp;
             explainerSrc = explainer;
+            enableGui = true;
           };
           modules = [
             ./home.nix
@@ -136,6 +155,7 @@
             codexPkg = codex-cli-nix.packages.aarch64-darwin.default;
             ompPkg = oh-my-pi.packages.aarch64-darwin.omp;
             explainerSrc = explainer;
+            enableGui = true;
           };
           modules = [ ./home.nix ];
         };
@@ -152,6 +172,7 @@
             codexPkg = codex-cli-nix.packages.aarch64-darwin.default;
             ompPkg = oh-my-pi.packages.aarch64-darwin.omp;
             explainerSrc = explainer;
+            enableGui = true;
           };
           modules = [
             ./home.nix

@@ -14,8 +14,9 @@ committed is English.
 ## Project Overview
 
 Nix flake-based dotfiles and system configuration managed with home-manager, NixOS,
-and nix-darwin. Supports four machines:
+and nix-darwin. Supports five machines:
 - `yusuke@wsl` (x86_64-linux) - WSL2 on Windows
+- `yt@beast` (x86_64-linux) - Headless Fedora Server desktop (`enableGui = false`)
 - `yusuke@nixos-mini` (x86_64-linux) - NixOS desktop with KDE Plasma 6
 - `yusuke@macbook` (aarch64-darwin) - Apple Silicon Mac
 - `yt@macbook` (aarch64-darwin) - Employer-managed work laptop
@@ -23,8 +24,9 @@ and nix-darwin. Supports four machines:
 ## Common Commands
 
 ```bash
-# Apply home-manager changes (user environment; all four machines)
+# Apply home-manager changes (user environment; all five machines)
 home-manager switch --flake .#yusuke@wsl
+home-manager switch --flake .#yt@beast
 home-manager switch --flake .#yusuke@nixos-mini
 home-manager switch --flake .#yusuke@macbook
 home-manager switch --flake .#yt@macbook
@@ -66,6 +68,7 @@ flake.nix              # Entry point: inputs, overlays, outputs for all machines
 | Machine | home-manager modules |
 | ------------------- | ------------------------------------------------------------- |
 | `yusuke@wsl`        | `home.nix`                                                    |
+| `yt@beast`          | `home.nix` (`enableGui = false`) + `targets.genericLinux.enable` |
 | `yusuke@nixos-mini` | `home.nix` + `linux.nix` + `kde.nix` + xremap + plasma-manager |
 | `yusuke@macbook`    | `home.nix`                                                    |
 | `yt@macbook`        | `home.nix` + inline module (layers on employer-managed `~/.gitconfig` / SSH config; skips the Clawpatrol app install) |
