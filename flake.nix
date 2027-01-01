@@ -124,7 +124,11 @@
           };
           modules = [
             ./home.nix
-            { targets.genericLinux.enable = true; }
+            {
+              targets.genericLinux.enable = true;
+              # home.nix sets `no_global_rcs` in zsh, which skips /etc/profile.d/debuginfod.sh.
+              home.sessionVariables.DEBUGINFOD_URLS = "https://debuginfod.fedoraproject.org/";
+            }
           ];
         };
 

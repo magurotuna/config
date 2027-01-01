@@ -917,7 +917,11 @@ lib.mkMerge [
     tree-sitter-cli  # custom build (0.26.x for nvim-treesitter); see let-binding above
 
     gcc  # on macOS the native clang from stdenv is used instead
+    heaptrack
+    inferno
     perf
+    samply
+    strace
   ] ++ lib.optionals (pkgs.stdenv.isLinux && enableGui) [
     # Clipboard (X11 / Wayland)
     xsel
