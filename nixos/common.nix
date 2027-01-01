@@ -169,6 +169,8 @@
     git
     lsof
     bubblewrap
+    iw
+    pciutils
   ];
 
   # Fonts

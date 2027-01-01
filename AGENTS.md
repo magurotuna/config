@@ -59,7 +59,6 @@ flake.nix              # Entry point: inputs, overlays, outputs for all machines
 ├── overlays/          # Prebuilt-binary packages (clawpatrol, clickhouse)
 └── nixos/
     ├── common.nix        # Shared NixOS system config
-    ├── hermes-agent.nix  # hermes-agent daemon, egress-confined via clawpatrol
     └── hosts/nixos-mini/ # Machine-specific NixOS config
 ```
 
