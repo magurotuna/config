@@ -3,6 +3,9 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Separate input so Node.js security updates (`nix flake update nixpkgs-nodejs`)
+    # do not move the entire closure or hit unrelated nixos-unstable build regressions.
+    nixpkgs-nodejs.url = "github:nixos/nixpkgs/nixos-unstable";
     # Linux clickhouse only; see overlays/clickhouse.nix.
     nixpkgs-clickhouse.url = "github:nixos/nixpkgs/e158d9ed9b51c98974c5e66e1ba1c9e0255fecaa";
     home-manager = {
@@ -51,7 +54,7 @@
     };
 };
 
-  outputs = { nixpkgs, nixpkgs-clickhouse, home-manager, nix-darwin, determinate, xremap, plasma-manager, claude-code-overlay, codex-cli-nix, deno-overlay, rust-overlay, explainer, oh-my-pi, ... }:
+  outputs = { nixpkgs, nixpkgs-nodejs, nixpkgs-clickhouse, home-manager, nix-darwin, determinate, xremap, plasma-manager, claude-code-overlay, codex-cli-nix, deno-overlay, rust-overlay, explainer, oh-my-pi, ... }:
     let
       # nixpkgs' deno lags behind upstream; deno-overlay exposes every release
       # so we can track latest. We auto-select the newest version available in
@@ -82,6 +85,12 @@
             (import ./overlays/mr-boxington.nix)
             (import ./overlays/terraform.nix)
             denoVersionsOverlay
+            (final: _: {
+              inherit (nixpkgs-nodejs.legacyPackages.${final.stdenv.hostPlatform.system})
+                nodejs_26
+                corepack
+                ;
+            })
           ];
       };
     in

@@ -567,6 +567,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-nodejs": {
+      "locked": {
+        "lastModified": 1798707818,
+        "narHash": "sha256-TbqgSnCgbXo0j6r/7eFWSHj5cYQFL4CGfG7kNivfRgU=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "11059ad89cac3bcc4be50a035eeceb52e0545eec",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-regression": {
       "locked": {
         "lastModified": 1643052045,
@@ -687,6 +703,7 @@
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-clickhouse": "nixpkgs-clickhouse",
+        "nixpkgs-nodejs": "nixpkgs-nodejs",
         "oh-my-pi": "oh-my-pi",
         "plasma-manager": "plasma-manager",
         "rust-overlay": "rust-overlay_2",

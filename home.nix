@@ -263,6 +263,14 @@ lib.mkMerge [
   # Version of Home Manager state - don't change this casually
   home.stateVersion = "24.11";
 
+  # Node.js 26.0.0 through 26.15.0 is vulnerable to CVE-2026-143945.
+  assertions = [
+    {
+      assertion = lib.versionAtLeast pkgs.nodejs_26.version "26.15.1";
+      message = "pkgs.nodejs_26 (${pkgs.nodejs_26.version}) is older than 26.15.1 (CVE-2026-143945). Run `nix flake update nixpkgs-nodejs`.";
+    }
+  ];
+
   # Put the stable mbx Cargo launcher before the Nix profile's real Cargo.
   # This also applies to non-interactive agent shells that source Home
   # Manager's session variables.
@@ -803,7 +811,10 @@ lib.mkMerge [
     typst
     ast-grep
     deno
-    nodejs
+    nodejs_26
+    # Node.js 25 and later do not bundle Corepack. Keep Corepack at lower
+    # priority so Yarn remains available without shadowing standalone pnpm.
+    (lib.lowPrio corepack)
     pnpm
     zig
     # The Rust toolchain comes from rust-overlay, not nixpkgs, so that it can
@@ -910,9 +921,6 @@ lib.mkMerge [
     # Build tools / Java
     maven
     cargo-make
-
-    # Runtime version manager (migrated from brew)
-    volta
   ] ++ lib.optionals pkgs.stdenv.isLinux [
     tree-sitter-cli  # custom build (0.26.x for nvim-treesitter); see let-binding above
 
@@ -1224,18 +1232,17 @@ lib.mkMerge [
         fi
       ''}
 
-      # Library path for native npm modules (e.g., @parcel/watcher) - Linux only.
-      # Guarded in Nix (not just at runtime) so pkgs.stdenv.cc.cc.lib is never
-      # forced on darwin, where that output doesn't exist.
+      # Library path for native addons loaded by runtimes such as bun on Linux.
+      # Guarded in Nix so pkgs.stdenv.cc.cc.lib is not evaluated on Darwin.
       ${lib.optionalString pkgs.stdenv.isLinux ''
-        export LD_LIBRARY_PATH="${pkgs.stdenv.cc.cc.lib}/lib:''${LD_LIBRARY_PATH:-}"
+        export LD_LIBRARY_PATH="${pkgs.stdenv.cc.cc.lib}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       ''}
 
-      # Homebrew (kept for GUI casks during/after the Nix migration). Note this
-      # prepends /opt/homebrew/bin, so during migration a brew copy can shadow
-      # the Nix one for duplicated tools — uninstall the brew copy to let Nix win.
+      # Homebrew (kept for GUI casks and formulae without a Nix Darwin build).
+      # Move Homebrew to the end of PATH so Nix packages and `nix shell` win.
       ${lib.optionalString pkgs.stdenv.isDarwin ''
         eval "$(/opt/homebrew/bin/brew shellenv)"
+        path=(''${path:#/opt/homebrew/(bin|sbin)} /opt/homebrew/bin /opt/homebrew/sbin)
       ''}
 
       # Additional PATH entries
